@@ -327,7 +327,7 @@ jobs:
         with:
           name: R68S-HAOS-SIGNED-OTA-UNVERIFIED
           path: signed-ota
-      - name: Prepare signed OTA release draft
+      - name: Publish signed OTA release
         env:
           GH_TOKEN: ${{ github.token }}
           HAOS_SHA: ${{ needs.upstream.outputs.sha }}
