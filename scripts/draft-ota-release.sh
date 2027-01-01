@@ -29,7 +29,7 @@ Home Assistant OS $HAOS_VERSION 的 R68S 签名 OTA 候选包。
 - 官方 HAOS 源码：$HAOS_SHA
 - R68S 适配提交：$GITHUB_SHA
 - 构建记录：$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID
-- 已通过签名、机型、A/B 分区和槽内 DTB 检查。已迁移设备从内核槽加载对应的 DTB。发布为 Latest 前请完成实机验收。
+- 已通过签名、机型、A/B 分区和槽内 DTB 检查。已迁移设备从内核槽加载对应的 DTB。定时构建校验通过后自动发布；升级前建议先备份HA数据。
 EOF
 )
   release=$(gh api --method POST "$endpoint" -f tag_name="$tag" \
@@ -56,5 +56,6 @@ for name in "$bundle" "$dtb"; do
     { echo "::error::附件校验失败：$name。请审核草稿中的现有文件。"; exit 1; }
 done
 
-printf '已准备 OTA 草稿：%s/%s/releases/tag/%s\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$tag" |
+gh api --method PATCH "$endpoint/$id" -F draft=false -F prerelease=false -f make_latest=true >/dev/null
+printf '已发布 OTA Release：%s/%s/releases/tag/%s\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$tag" |
   tee -a "$GITHUB_STEP_SUMMARY"
